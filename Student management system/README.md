@@ -2,7 +2,7 @@
 
 A specification-driven web application for managing students, courses, enrollments, attendance, marks, and role-based access.
 
-> This directory is intended to hold the project requirements and implementation guides. It is a documentation kit rather than a runnable application yet.
+> The `frontend/` folder contains a runnable React prototype. Backend APIs and database persistence are planned but not implemented yet.
 
 ## Overview
 
@@ -40,6 +40,11 @@ The project is intended to be built with React, Python Flask, and SQLite, with a
 
 ```text
 student-management-system/
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   ├── package.json
+│   └── vite.config.js
 ├── backend/
 │   ├── app/
 │   ├── tests/
@@ -47,11 +52,6 @@ student-management-system/
 │   ├── requirements.txt
 │   ├── run.py
 │   └── seed.py
-├── frontend/
-│   ├── src/
-│   ├── .env.example
-│   ├── package.json
-│   └── vite.config.js
 └── docs/
     └── project documents
 ```
@@ -115,20 +115,7 @@ The API runs at `http://localhost:5000/api/v1`.
 
 ```bash
 cd frontend
-npm create vite@latest . -- --template react
 npm install
-npm install react-router-dom axios
-```
-
-Create `frontend/.env` from `.env.example`:
-
-```env
-VITE_API_URL=http://localhost:5000/api/v1
-```
-
-Run and validate the frontend:
-
-```bash
 npm run dev
 npm run lint
 npm run build
@@ -173,7 +160,7 @@ npm run build
 
 ## Known Limitations
 
-- This directory currently contains the README only, not runnable application code.
+- The frontend is a demo prototype with in-memory data; it does not yet connect to a Flask API or SQLite database.
 - No screenshots are included yet.
 - Email/SMS, payment management, timetables, hostel, library, file uploads, real-time features, and multi-college support are intentionally excluded.
 - Teacher-role functionality is a stretch goal and is not part of the MVP.
