@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Class Survey — Interactive Outcomes</title>
+  <style>
+    :root {
+      --ink:#172033; --muted:#667085; --paper:#f7f8fc; --card:#fff;
+      --purple:#7057ff; --cyan:#18b8c8; --orange:#f59f55; --pink:#e34f88;
+      --green:#28b878; --line:#e7e9f2; --shadow:0 12px 32px rgba(35,42,76,.08);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif}
+    header{padding:36px clamp(20px,5vw,72px) 28px;background:linear-gradient(120deg,#19152f,#332a74 55%,#6143d7);color:#fff}
+    header h1{margin:0;font-size:clamp(28px,4vw,48px);letter-spacing:-.04em}
+    header p{max-width:780px;margin:10px 0 0;color:#dcd9ff;font-size:16px}
+    .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+    .pill{padding:7px 12px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(255,255,255,.08)}
+    main{padding:28px clamp(16px,4vw,58px) 60px}
+    .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}
+    .card{grid-column:span 4;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);min-width:0}
+    .card.wide{grid-column:span 8}.card.full{grid-column:span 12}
+    .card h2{font-size:16px;margin:0 0 4px}.card .sub{color:var(--muted);font-size:12px;margin-bottom:16px}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+    .kpi{padding:18px;border-radius:16px;color:#fff;box-shadow:var(--shadow)}
+    .kpi:nth-child(1){background:#7057ff}.kpi:nth-child(2){background:#18aebd}.kpi:nth-child(3){background:#e34f88}.kpi:nth-child(4){background:#ed9251}
+    .kpi b{display:block;font-size:28px}.kpi span{opacity:.86;font-size:12px}
+    .bars{display:grid;gap:12px}.bar-row{display:grid;grid-template-columns:105px 1fr 42px;align-items:center;gap:10px}
+    .bar-row .label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .track{height:10px;border-radius:99px;background:#eef0f5;overflow:hidden}.fill{height:100%;border-radius:99px;background:var(--purple)}
+    .bar-row .value{text-align:right;font-weight:700}
+    .donut-wrap{display:flex;align-items:center;gap:22px}.donut{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;flex:none}
+    .donut::after{content:"";width:76px;height:76px;border-radius:50%;background:#fff}
+    .legend{display:grid;gap:8px;flex:1}.legend div{display:flex;justify-content:space-between;gap:12px}.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px}
+    .heatmap{display:grid;grid-template-columns:90px repeat(5,1fr);gap:5px;text-align:center;font-size:11px}
+    .heatmap div{padding:8px 3px;border-radius:7px}.heatmap .head{font-weight:700;background:transparent!important;color:var(--muted)}
+    .heatmap .rowhead{text-align:left;font-weight:700;background:transparent!important}
+    .scatter{height:230px;position:relative;border-left:1px solid #cfd3df;border-bottom:1px solid #cfd3df;margin:18px 8px 8px 38px}
+    .scatter .dot{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--purple);transform:translate(-50%,50%);opacity:.65}
+    .scatter .axis-y{position:absolute;left:-38px;top:-8px;font-size:11px;color:var(--muted)}
+    .scatter .axis-x{position:absolute;right:-4px;bottom:-23px;font-size:11px;color:var(--muted)}
+    .section-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.section-card{padding:14px;border-radius:13px;background:#f6f4ff}
+    .section-card b{font-size:22px}.section-card span{display:block;color:var(--muted);font-size:11px}
+    .table-tools{display:flex;justify-content:space-between;gap:12px;margin-bottom:12px}.table-tools input{width:min(360px,100%);padding:9px 12px;border:1px solid var(--line);border-radius:9px}
+    .table-wrap{overflow:auto;max-height:460px;border:1px solid var(--line);border-radius:12px}
+    table{border-collapse:collapse;width:max-content;min-width:100%;font-size:12px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{position:sticky;top:0;background:#f4f5fa;z-index:1}tr:nth-child(even){background:#fbfbfd}
+    .tag{display:inline-block;padding:3px 8px;border-radius:99px;background:#eeeaff;color:#5941d7;font-size:11px}
+    .note{padding:12px;border-radius:10px;background:#fff7e8;color:#80530c;margin-top:12px;font-size:12px}
+    @media(max-width:1000px){.card,.card.wide{grid-column:span 6}.kpis{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:680px){.card,.card.wide{grid-column:span 12}.kpis{grid-template-columns:1fr}.donut-wrap{align-items:flex-start}.section-cards{grid-template-columns:1fr}.bar-row{grid-template-columns:85px 1fr 35px}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Class Survey Outcomes</h1>
+    <p>A complete, interactive view of 103 student responses—combining lifestyle, technology, preferences, and data-quality signals.</p>
+    <div class="meta"><span class="pill">103 responses</span><span class="pill">Sections 7, 8 & 9</span><span class="pill">15 survey dimensions</span></div>
+  </header>
+  <main>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid">
+      <section class="card"><h2>AI coding adoption</h2><div class="sub">How often respondents use AI tools</div><div id="ai" class="donut-wrap"></div></section>
+      <section class="card"><h2>Programming language</h2><div class="sub">Favorite language selection</div><div id="lang" class="bars"></div></section>
+      <section class="card"><h2>Food & drink preferences</h2><div class="sub">One forever + daily beverage</div><div id="preferences" class="bars"></div></section>
+      <section class="card wide"><h2>Section profile</h2><div class="sub">Median lifestyle and skill scores by section</div><div id="sections" class="section-cards"></div></section>
+      <section class="card"><h2>Skill heatmap</h2><div class="sub">Python comfort × Git familiarity</div><div id="heatmap" class="heatmap"></div></section>
+      <section class="card wide"><h2>Sleep vs screen time</h2><div class="sub">Each dot is one respondent; 24-hour entries are marked as likely outliers</div><div id="scatter" class="scatter"></div></section>
+      <section class="card"><h2>IPL allegiance</h2><div class="sub">Favorite team</div><div id="ipl" class="bars"></div></section>
+      <section class="card"><h2>Music platforms</h2><div class="sub">Mentions across multi-select answers</div><div id="music" class="bars"></div></section>
+      <section class="card"><h2>Top singers & movies</h2><div class="sub">Most frequently named favorites</div><div id="culture" class="bars"></div></section>
+      <section class="card full"><h2>Raw survey CSV</h2><div class="sub">Searchable source data—the same rows used by every chart</div><div class="table-tools"><input id="search" type="search" placeholder="Search any response…"><span id="rowcount" class="tag"></span></div><div id="table" class="table-wrap"></div></section>
+    </div>
+  </main>
+  <script>
+  const $=s=>document.querySelector(s);
+  function parseCSV(text){
+    const rows=[];let row=[],field='',quoted=false;
+    for(let i=0;i<text.length;i++){const c=text[i];
+      if(c==='\"'){if(quoted&&text[i+1]==='\"'){field+='\"';i++}else quoted=!quoted}
+      else if(c===','&&!quoted){row.push(field);field=''}
+      else if((c.charCodeAt(0)==10||c.charCodeAt(0)==13)&&!quoted){if(c.charCodeAt(0)==13&&text.charCodeAt(i+1)==10)i++;row.push(field);rows.push(row);row=[];field=''}
+      else field+=c;
+    }if(field||row.length){row.push(field);rows.push(row)}
+    const h=rows.shift();return rows.filter(r=>r.some(Boolean)).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]??''])));
+  }
+  const count=(data,key)=>Object.entries(data.reduce((a,r)=>{let v=(r[key]||'').trim();if(v)a[v]=(a[v]||0)+1;return a},{})).sort((a,b)=>b[1]-a[1]);
+  const num=(r,key)=>Number(r[key]), finite=(r,key)=>r[key].trim()!==''&&Number.isFinite(num(r,key));
+  const median=a=>{a=a.filter(Number.isFinite).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:0};
+  const mean=a=>a.length?+(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):0;
+  function bars(el,data,color='var(--purple)',max=Math.max(...data.map(x=>x[1]))){
+    el.innerHTML=data.map(([label,value])=>`<div class="bar-row"><span class="label" title="${label}">${label}</span><div class="track"><div class="fill" style="width:${value/max*100}%;background:${color}"></div></div><span class="value">${value}</span></div>`).join('');
+  }
+  function render(data){
+    const ai=count(data,'Do you already use AI tools for coding?');
+    const total=data.length, yes=ai.find(x=>x[0]=='Yes')?.[1]||0;
+    $('#kpis').innerHTML=[
+      [total,'responses'],[Math.round(yes/total*100)+'%','AI users'],[median(data.filter(r=>finite(r,'Hours of sleep last night')).map(r=>num(r,'Hours of sleep last night')))+'h','median sleep'],[median(data.filter(r=>finite(r,'Daily screen time in hours')).map(r=>num(r,'Daily screen time in hours')))+'h','median screen']
+    ].map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
+    const aiColors=['#7057ff','#18b8c8','#f59f55'],aiTotal=ai.reduce((s,x)=>s+x[1],0),stops=[];let cursor=0;
+    ai.forEach((x,i)=>{const a=cursor,b=cursor+x[1]/aiTotal*360;stops.push(`${aiColors[i]} ${a}deg ${b}deg`);cursor=b});
+    $('#ai').innerHTML=`<div class="donut" style="background:conic-gradient(${stops.join(',')})"></div><div class="legend">${ai.map((x,i)=>`<div><span><i style="background:${aiColors[i]}"></i>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>`;
+    bars($('#lang'),count(data,'Favourite programming language').filter(x=>x[0]&&!x[0].includes('blank')).slice(0,8),'var(--cyan)');
+    const food=count(data,'Biryani, dosa or pizza, if you could only eat one forever?'),drink=count(data,'Tea, coffee or neither');
+    bars($('#preferences'),[...food.map(x=>['Food · '+x[0],x[1]]),...drink.map(x=>['Drink · '+x[0],x[1]])],'var(--orange)');
+    const secHtml=['7','8','9'].map(s=>{const rows=data.filter(r=>r.Section===s),sleep=rows.map(r=>num(r,'Hours of sleep last night')).filter(Number.isFinite),screen=rows.map(r=>num(r,'Daily screen time in hours')).filter(Number.isFinite),py=rows.map(r=>num(r,'How comfortable are you with python')).filter(Number.isFinite),git=rows.map(r=>num(r,'How familiar are you with Git')).filter(Number.isFinite);
+      return `<div class="section-card"><b>Section ${s}</b><span>${rows.length} responses</span><span>Sleep median: ${median(sleep)}h</span><span>Screen median: ${median(screen)}h</span><span>Python: ${mean(py)} / 5</span><span>Git: ${mean(git)} / 5</span></div>`;
+    }).join('');$('#sections').innerHTML=secHtml;
+    const hm=$('#heatmap');hm.innerHTML='<div class="head"></div>'+[1,2,3,4,5].map(n=>`<div class="head">Git ${n}</div>`).join('');
+    for(let py=5;py>=1;py--){hm.innerHTML+=`<div class="rowhead">Py ${py}</div>`+[1,2,3,4,5].map(g=>{const v=data.filter(r=>num(r,'How comfortable are you with python')===py&&num(r,'How familiar are you with Git')===g).length;const bg=`rgba(112,87,255,${.08+v/10*.75})`;return `<div style="background:${bg}" title="${v} respondents">${v||'·'}</div>`}).join('')}
+    const sc=$('#scatter');sc.innerHTML='<span class="axis-y">Sleep →</span><span class="axis-x">Screen time →</span>';
+    data.forEach(r=>{const x=num(r,'Daily screen time in hours'),y=num(r,'Hours of sleep last night');if(Number.isFinite(x)&&Number.isFinite(y)){const dot=document.createElement('i');dot.className='dot';dot.style.left=(x/24*100)+'%';dot.style.bottom=(y/24*100)+'%';dot.style.background=(x===24||y===24)?'#e34f88':'var(--purple)';dot.title=`Sleep ${y}h · Screen ${x}h`;sc.appendChild(dot)}})
+    bars($('#ipl'),count(data,'Favourite IPL team').filter(x=>x[0]).slice(0,7),'var(--pink)');
+    const platforms={};data.forEach(r=>r['How do you listen to music?'].split(';').forEach(v=>{v=v.trim();if(v)platforms[v]=(platforms[v]||0)+1}));bars($('#music'),Object.entries(platforms).sort((a,b)=>b[1]-a[1]),'var(--green)');
+    const singers=count(data,'Favourite singer').slice(0,6),movies=count(data,'Favorite movie watched in 2026').slice(0,6);$('#culture').innerHTML='<b style="font-size:12px;color:#667085">TOP SINGERS</b>'+singers.map(x=>`<div class="bar-row"><span class="label">${x[0]}</span><div class="track"><div class="fill" style="width:${x[1]/singers[0][1]*100}%;background:var(--pink)"></div></div><span class="value">${x[1]}</span></div>`).join('')+'<b style="font-size:12px;color:#667085;margin-top:10px;display:block">TOP MOVIES</b>'+movies.map(x=>`<div class="bar-row"><span class="label">${x[0]}</span><div class="track"><div class="fill" style="width:${x[1]/movies[0][1]*100}%;background:var(--orange)"></div></div><span class="value">${x[1]}</span></div>`).join('');
+    const headers=Object.keys(data[0]);const renderTable=filter=>{const rows=data.filter(r=>!filter||Object.values(r).some(v=>v.toLowerCase().includes(filter)));$('#rowcount').textContent=`${rows.length} rows`;$('#table').innerHTML=`<table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${headers.map(h=>`<td>${r[h]}</td>`).join('')}</tr>`).join('')}</tbody></table>`};renderTable('');
+    $('#search').addEventListener('input',e=>renderTable(e.target.value.trim().toLowerCase()));
+  }
+  fetch('Class survey.csv').then(r=>{if(!r.ok)throw Error(r.status);return r.text()}).then(t=>render(parseCSV(t))).catch(e=>{$('#table').innerHTML=`<div class="note">Unable to load CSV: ${e.message}. Serve this folder with a local web server.</div>`});
+  </script>
+</body>
+</html>
